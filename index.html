@@ -264,6 +264,8 @@ footer{text-align:center;padding:60px 0 120px;font-size:11.5px;color:#55555b;lin
   :root{--mv:.3s}
   .hb{padding:5px 8px}
 }
+#watchBuild{position:fixed;left:18px;bottom:18px;z-index:50;font:700 11px/1 var(--mono);letter-spacing:.04em;color:#cfcfd4;background:rgba(18,18,20,.92);border:1px solid #2a2a2e;padding:9px 12px;text-decoration:none;transition:border-color .2s,color .2s}
+#watchBuild:hover{border-color:var(--red2);color:#fff}
 </style>
 </head>
 <body class="wf pre building">
@@ -291,7 +293,7 @@ footer{text-align:center;padding:60px 0 120px;font-size:11.5px;color:#55555b;lin
           <a href="#flagships" class="btn-box b t">View Projects</a>
         </div>
         <div class="stats">
-          <div class="stat b"><em class="r b t">12</em><span class="b t">AI Systems Shipped</span></div>
+          <div class="stat b"><em class="r b t">11</em><span class="b t">AI Systems Shipped</span></div>
           <div class="stat b"><em class="b t">10</em><span class="b t">Agent Roles Orchestrated</span></div>
           <div class="stat b"><em class="b t">17</em><span class="b t">Automated QA Checks</span></div>
         </div>
@@ -672,7 +674,7 @@ function start(){
   addTimer=setInterval(()=>{if(!running||agents.length>=28){clearInterval(addTimer);return}const a=makeAgent(agents.length,false);agents.push(a);updHud();agentLoop(a)},2600);
   tour()}
 
-function complete(){running=false;clearInterval(addTimer);commitV();
+function complete(){markSeen();running=false;clearInterval(addTimer);commitV();
   const sec=((performance.now()-t0)/1000).toFixed(1);
   document.getElementById('dA').textContent=agents.length;document.getElementById('dT').textContent=sec+'s';
   hud.classList.add('done');body.classList.remove('building');
@@ -705,7 +707,11 @@ document.getElementById('liveBtn').onclick=goLive;
 document.getElementById('replayBtn').onclick=()=>{cancelAnimationFrame(flockRAF);start()};
 
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const go=()=>{start();if(reduce){built=total;complete();goLive()}};
+const SEEN='dd_build_seen';const markSeen=()=>{try{localStorage.setItem(SEEN,'1')}catch(e){}};
+const forceBuild=/[?&]build\b/.test(location.search);let seen=false;try{seen=localStorage.getItem(SEEN)==='1'}catch(e){}
+const instant=reduce||(seen&&!forceBuild);
+if(instant&&!reduce){const w=document.createElement('a');w.id='watchBuild';w.href='?build';w.textContent='▶ Watch it build';document.body.appendChild(w)}
+const go=()=>{start();if(instant){built=total;complete();goLive()}};
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>setTimeout(go,250));else setTimeout(go,400);
 })();
 </script>
